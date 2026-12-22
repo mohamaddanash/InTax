@@ -1,3 +1,15 @@
+# InTax
+
+AI tax advisor for Lebanon (Next.js App Router on Vercel, Supabase for Postgres, auth and pgvector).
+
+- API reference and setup: [docs/API.md](docs/API.md)
+- Environment variables: [.env.example](.env.example)
+- Tests: `npm test` (unit), `npm run smoke` (end to end against a running app)
+
+Answers are mocked for now behind `TaxAdvisor` in `src/lib/ai`.
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
