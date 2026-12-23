@@ -8,6 +8,15 @@ AI tax advisor for Lebanon (Next.js App Router on Vercel, Supabase for Postgres,
 
 Answers are mocked for now behind `TaxAdvisor` in `src/lib/ai`.
 
+## Screens
+
+- `/signup`, `/login`, `/forgot-password`, `/reset-password`: email and password sign-in with Supabase Auth (server actions in `src/lib/auth/actions.ts`).
+- `/auth/confirm`: where the links in Supabase's confirmation and reset emails land.
+- `/account`: the signed-in landing page, with sign-out.
+- `src/proxy.ts` sends signed-out visitors from `/account` and `/reset-password` to `/login`, and signed-in visitors from the sign-in pages to `/account`.
+
+In Supabase > Authentication > URL Configuration, set the Site URL to the app's address and add `<app address>/auth/confirm` to the Redirect URLs, or the email links won't come back to the app.
+
 ---
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
