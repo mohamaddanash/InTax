@@ -33,23 +33,33 @@ export async function requireUser(): Promise<RequestContext> {
     throw forbidden("This account is blocked. Contact support.");
   }
 
-  const [{ data: profile }, { data: staff }] = await Promise.all([
+  const [{ data: profile, error: profileError }, { data: staff, error: staffError }] = await Promise.all([
     client.from("users").select("*").eq("id", user.id).maybeSingle(),
     client.from("staff").select("staff_role").eq("user_id", user.id).maybeSingle(),
   ]);
+  // A failed read is not a missing row: don't "recover" over a real profile (that would reset its role).
+  if (profileError || staffError) {
+    console.error("[api] profile read failed", profileError?.code ?? staffError?.code, profileError?.message ?? staffError?.message);
+    throw unauthorized("Your profile could not be loaded.");
+  }
 
   let row = profile;
   if (!row) {
     // The sign-up trigger normally creates this row; recover if it didn't.
+    // ignoreDuplicates leaves an existing row (and its role) untouched.
     const admin = createAdminClient();
     const name = (user.user_metadata?.name as string | undefined) || (user.email ?? "user").split("@")[0];
-    const { data: inserted, error: insertError } = await admin
+    const { error: insertError } = await admin
       .from("users")
-      .upsert({ id: user.id, email: user.email ?? `${user.id}@unknown.invalid`, name, role: "tester" }, { onConflict: "id" })
-      .select("*")
-      .single();
-    if (insertError || !inserted) throw unauthorized("Your profile could not be loaded.");
-    row = inserted;
+      .upsert(
+        { id: user.id, email: user.email ?? `${user.id}@unknown.invalid`, name, role: "tester" },
+        { onConflict: "id", ignoreDuplicates: true },
+      );
+    const { data: loaded, error: loadError } = insertError
+      ? { data: null, error: insertError }
+      : await admin.from("users").select("*").eq("id", user.id).single();
+    if (loadError || !loaded) throw unauthorized("Your profile could not be loaded.");
+    row = loaded;
   }
 
   const staffRole = (staff?.staff_role ?? null) as StaffRole | null;

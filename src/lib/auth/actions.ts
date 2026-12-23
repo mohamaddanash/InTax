@@ -26,6 +26,22 @@ async function siteOrigin(): Promise<string> {
   return host ? `${proto}://${host}` : "http://localhost:3000";
 }
 
+const UNAVAILABLE = "InTax can't reach its sign-in service right now. Please try again in a few minutes.";
+
+/**
+ * The Supabase client for an auth action, or null when it can't be made (for
+ * example a missing environment variable). Returning null lets the form show a
+ * message instead of crashing the whole page.
+ */
+async function authClient() {
+  try {
+    return (await createUserClient()).client;
+  } catch (err) {
+    console.error("[auth] Supabase client unavailable:", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
 function confirmUrl(origin: string, next: string): string {
   return `${origin}/auth/confirm?next=${encodeURIComponent(next)}`;
 }
@@ -41,7 +57,8 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
     return { values, fields: { email: emailError, password: pass ? undefined : "Enter your password." } };
   }
 
-  const { client } = await createUserClient();
+  const client = await authClient();
+  if (!client) return { values, error: UNAVAILABLE };
   const { error } = await client.auth.signInWithPassword({ email, password: pass });
   if (error) return { values, error: authErrorMessage(error) };
 
@@ -62,7 +79,8 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
   };
   if (fields.name || fields.email || fields.password) return { values, fields };
 
-  const { client } = await createUserClient();
+  const client = await authClient();
+  if (!client) return { values, error: UNAVAILABLE };
   const { data, error } = await client.auth.signUp({
     email,
     password: pass,
@@ -89,7 +107,8 @@ export async function requestPasswordReset(_prev: FormState, form: FormData): Pr
   const emailError = checkEmail(email);
   if (emailError) return { values: { email }, fields: { email: emailError } };
 
-  const { client } = await createUserClient();
+  const client = await authClient();
+  if (!client) return { values: { email }, error: UNAVAILABLE };
   const { error } = await client.auth.resetPasswordForEmail(email, {
     redirectTo: confirmUrl(await siteOrigin(), "/reset-password"),
   });
@@ -110,7 +129,8 @@ export async function updatePassword(_prev: FormState, form: FormData): Promise<
   const passwordError = checkNewPassword(pass, confirm);
   if (passwordError) return { fields: { password: passwordError } };
 
-  const { client } = await createUserClient();
+  const client = await authClient();
+  if (!client) return { error: UNAVAILABLE };
   const { data: userData } = await client.auth.getUser();
   if (!userData.user) {
     return { error: "Your reset link has expired. Ask for a new one from the sign-in page." };
@@ -122,7 +142,7 @@ export async function updatePassword(_prev: FormState, form: FormData): Promise<
 }
 
 export async function signOut(): Promise<void> {
-  const { client } = await createUserClient();
-  await client.auth.signOut();
+  const client = await authClient();
+  await client?.auth.signOut();
   redirect("/login");
 }
