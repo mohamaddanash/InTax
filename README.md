@@ -10,10 +10,23 @@ Answers are mocked for now behind `TaxAdvisor` in `src/lib/ai`.
 
 ## Screens
 
+Signed out:
+
 - `/signup`, `/login`, `/forgot-password`, `/reset-password`: email and password sign-in with Supabase Auth (server actions in `src/lib/auth/actions.ts`).
 - `/auth/confirm`: where the links in Supabase's confirmation and reset emails land.
-- `/account`: the signed-in landing page, with sign-out.
-- `src/proxy.ts` sends signed-out visitors from `/account` and `/reset-password` to `/login`, and signed-in visitors from the sign-in pages to `/account`.
+
+Signed in (`src/app/(app)`, in Arabic, English or French from `users.locale`, right to left for Arabic):
+
+- `/dashboard`: the tax chat, with saved chats (search, rename, delete), file attachments, sources, and thumbs up or down on answers.
+- `/files`: uploaded files, with download, delete and "ask about it".
+- `/tokens`: balance, monthly use, packages to request, purchases and token history.
+- `/firm`: create a firm; owners manage members (give tokens, monthly caps, remove) and invitations.
+- `/invite/[token]`: where firm invitation links land.
+- `/account`: name, language and plan.
+- `/admin/...`: staff screens (English), shown by staff role: overview, usage, users, firms, sales, packages, feedback, tax documents and staff.
+
+The screens call the JSON API in `src/app/api` from the browser (`src/lib/client/api.ts`); screen text is in `src/lib/i18n/messages.ts`.
+`src/proxy.ts` sends signed-out visitors from the signed-in pages to `/login`, and signed-in visitors from the sign-in pages to `/dashboard`.
 
 In Supabase > Authentication > URL Configuration, set the Site URL to the app's address and add `<app address>/auth/confirm` to the Redirect URLs, or the email links won't come back to the app.
 

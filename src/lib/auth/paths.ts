@@ -1,12 +1,21 @@
 // Pure helpers for the auth screens (no Next.js or Supabase imports, so tests can load them).
 
-export const SIGNED_IN_HOME = "/account";
+export const SIGNED_IN_HOME = "/dashboard";
 
 /** Pages that only make sense when signed out. Signed-in visitors go to SIGNED_IN_HOME. */
 export const SIGNED_OUT_ONLY = ["/login", "/signup", "/forgot-password"] as const;
 
 /** Pages that need a session. Signed-out visitors go to /login?next=... */
-export const SIGNED_IN_ONLY = ["/account", "/reset-password"] as const;
+export const SIGNED_IN_ONLY = [
+  "/dashboard",
+  "/files",
+  "/tokens",
+  "/firm",
+  "/account",
+  "/admin",
+  "/invite",
+  "/reset-password",
+] as const;
 
 function matches(pathname: string, list: readonly string[]): boolean {
   return list.some((p) => pathname === p || pathname.startsWith(`${p}/`));

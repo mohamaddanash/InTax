@@ -6,15 +6,15 @@ import { authErrorMessage, checkEmail, checkLocale, checkNewPassword } from "../
 test("safeNext keeps same-site paths and drops everything else", () => {
   assert.equal(safeNext("/account"), "/account");
   assert.equal(safeNext("/chat?c=1#top"), "/chat?c=1#top");
-  assert.equal(safeNext(undefined), "/account");
-  assert.equal(safeNext(""), "/account");
-  assert.equal(safeNext("https://evil.example"), "/account");
-  assert.equal(safeNext("//evil.example"), "/account");
-  assert.equal(safeNext("/\\evil.example"), "/account");
-  assert.equal(safeNext("/ok\nSet-Cookie:x"), "/account");
-  assert.equal(safeNext("/login"), "/account");
-  assert.equal(safeNext("/signup?x=1"), "/account");
-  assert.equal(safeNext("/auth/confirm"), "/account");
+  assert.equal(safeNext(undefined), "/dashboard");
+  assert.equal(safeNext(""), "/dashboard");
+  assert.equal(safeNext("https://evil.example"), "/dashboard");
+  assert.equal(safeNext("//evil.example"), "/dashboard");
+  assert.equal(safeNext("/\\evil.example"), "/dashboard");
+  assert.equal(safeNext("/ok\nSet-Cookie:x"), "/dashboard");
+  assert.equal(safeNext("/login"), "/dashboard");
+  assert.equal(safeNext("/signup?x=1"), "/dashboard");
+  assert.equal(safeNext("/auth/confirm"), "/dashboard");
   assert.equal(safeNext("/reset-password"), "/reset-password");
   assert.equal(safeNext("nope", "/"), "/");
 });
@@ -23,6 +23,10 @@ test("which pages need a session and which need none", () => {
   assert.ok(isSignedInOnly("/account"));
   assert.ok(isSignedInOnly("/account/settings"));
   assert.ok(isSignedInOnly("/reset-password"));
+  assert.ok(isSignedInOnly("/dashboard"));
+  assert.ok(isSignedInOnly("/admin/users"));
+  assert.ok(isSignedInOnly("/invite/abc"));
+  assert.ok(!isSignedInOnly("/firmware"));
   assert.ok(!isSignedInOnly("/accounting"));
   assert.ok(!isSignedInOnly("/"));
   assert.ok(isSignedOutOnly("/login"));
